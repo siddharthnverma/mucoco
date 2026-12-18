@@ -72,9 +72,12 @@ Every run stamps its provenance (`SIMULATED_BENCHMARK` vs `LIVE_LLM (<model>)`).
 - **Calibration (5-fold CV):** Uniform ECE drops from `0.1301` (raw) to `0.0523` (Platt) and `0.0228` (PAVA Isotonic); Brier score drops from `0.1091` to `0.0412`.
 - **Token overhead:** Repair triggered on `52/270` pairs (`1.272x` total tokens vs `3.0x` for a 3-model ensemble).
 
-### Live API Validation (`LIVE_LLM (gemini-3.5-flash-lite)`, $N = 18$ pairs)
+### Live API Validation (`LIVE_LLM (gemini-3.5-flash-lite)`, $N = 63$ pairs)
 
-Executed on `MG-01` and `MG-02` across all 9 operators (`temperature=0.0`). Because `gemini-3.5-flash-lite` rejects `response_logprobs=True` (`400 INVALID_ARGUMENT`), the detector automatically switched to black-box weights (`0.72 * D_func + 0.28 * FASE-AST`), observing `18/18` `CONSISTENT_CORRECT` (`0.00%` CER, `100.0%` Pass@1, `14,730` tokens, `0` repairs triggered).
+Executed across 7 tasks (`MG-01`, `MG-02`, `MG-09`, `MG-13`, `MG-17`, `MG-20`, `MG-24` $\times$ 9 operators; `temperature=0.0`). Because `gemini-3.5-flash-lite` rejects `response_logprobs=True` (`400 INVALID_ARGUMENT`), raw token confidence is blind (`0.5000` AUROC) and the detector automatically switches to black-box weights (`0.72 * D_func + 0.28 * FASE-AST`):
+
+- **Real live inconsistency caught and repaired:** On `MG-09` (`second_largest_distinct`) under `if_else_branch_flip`, the mutated branch structure caused the model to nest `first = val` inside the wrong `else` clause (`WRONG_ANSWER`: `Expected 3, got None`), yielding **`1.59%` baseline CER (`1/63`)** (`4.76%` on Syntactic mutations).
+- **Test-free detection & self-repair:** `D_func = 0.6400` (`16/25` fuzz disagreements) isolated witness `x* = ([24, 7])` (`7 != None`), achieving **`1.0000` AUROC** (`FASE-AST` = `0.6129`; Uniform ECE `0.0330` $\to$ `0.0186` via PAVA Isotonic). Selective single-model repair triggered on only `1/63` pairs (`1,222` repair tokens; **`1.0197x` total cost** over `62,009` baseline tokens), resolving the bug and reducing live CER to **`0.00%` (`0/63`)**.
 
 | | |
 | :---: | :---: |

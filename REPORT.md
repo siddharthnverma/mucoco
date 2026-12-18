@@ -25,7 +25,7 @@ Semantic-preserving prompt perturbations—variable renaming, loop-style convers
 To adhere strictly to scientific transparency, every metric below explicitly identifies its execution backend:
 
 - **Primary Full-Benchmark Run (`SIMULATED_BENCHMARK`, $N = 270$ pairs):** All 30 curated Python tasks $\times$ 9 AST operators (`simulated-mucoco-v1`), generating real executable Python candidates and realistic AST faults (boundary comparisons, De Morgan polarity flips, branch polarity errors, off-by-one arithmetic, and invalidity/timeout cases) evaluated inside the real subprocess sandbox.
-- **Live API Validation Slice (`LIVE_LLM (gemini-3.5-flash-lite)`, $N = 18$ pairs):** Executed against Google's Gemini API (`gemini-3.5-flash-lite`, `temperature=0.0`) on tasks `MG-01` and `MG-02` across all 9 operators (18 pairs, 14,730 total tokens).
+- **Live API Validation Slice (`LIVE_LLM (gemini-3.5-flash-lite)`, $N = 63$ pairs):** Executed against Google's Gemini API (`gemini-3.5-flash-lite`, `temperature=0.0`) on 7 tasks (`MG-01`, `MG-02`, `MG-09`, `MG-13`, `MG-17`, `MG-20`, `MG-24` $\times$ 9 operators = 63 pairs, 62,009 baseline tokens), covering both baseline tasks and 5 harder algorithmic/stateful tasks.
 
 ---
 
@@ -61,17 +61,18 @@ PAVA Isotonic calibration reduces Uniform ECE by **82.5%** ($0.1301 \to 0.0228$)
 
 ---
 
-## 4. Live API Validation Slice (`LIVE_LLM (gemini-3.5-flash-lite)`, $N = 18$)
+## 4. Live API Validation Slice (`LIVE_LLM (gemini-3.5-flash-lite)`, $N = 63$)
 
-Running `mucoco-guard run --mode live --provider gemini --model gemini-3.5-flash-lite --limit 18` verified live API integration, SHA-256 disk caching, and black-box graceful fallback:
+Running `mucoco-guard run --mode live --provider gemini --model gemini-3.5-flash-lite` across 7 tasks (`MG-01`, `MG-02`, and the 5 hard tasks `MG-09`, `MG-13`, `MG-17`, `MG-20`, `MG-24` $\times$ 9 operators = 63 pairs) verified live API integration, SHA-256 disk caching, black-box fallback, and real-world inconsistency detection and repair:
 
-- **Logprob Availability:** `gemini-3.5-flash-lite` returned `400 INVALID_ARGUMENT` for `response_logprobs=True`; `LiveLLMBackend` automatically fell back to black-box mode (`has_logprobs=false`), shifting uncertainty weights to `0.72 * D_func + 0.28 * FASE-AST`.
-- **Consistency & Cost:** Across all 18 pairs (`MG-01` and `MG-02` $\times$ 9 operators), `gemini-3.5-flash-lite` achieved **100.0% Pass@1** and **0.00% CER** (`18/18` `CONSISTENT_CORRECT`), triggering `0` unnecessary repairs (`1.000x` token cost, 14,730 tokens).
+- **Logprob Availability:** `gemini-3.5-flash-lite` returned `400 INVALID_ARGUMENT` for `response_logprobs=True`; `LiveLLMBackend` automatically fell back to black-box mode (`has_logprobs=false`, raw token AUROC `0.5000`), shifting uncertainty weights to `0.72 * D_func + 0.28 * FASE-AST`.
+- **Real Live Inconsistency Case Study (`MG-09__if_else_branch_flip`):** On `second_largest_distinct`, flipping the `if/else` structure caused `gemini-3.5-flash-lite` to place `first = val` inside the wrong nested `else` block, returning `None` on valid inputs (`WRONG_ANSWER`, `Expected 3, got None`) while the original prompt passed `8/8` tests (`INCONSISTENT_CORRECTNESS`, **1.59% overall CER (`1/63`)**, **2.22% (`1/45`)** on the 5-task hard subset, **4.76% (`1/21`)** on Syntactic mutations).
+- **Test-Free Detection & Single-Model Repair:** Without accessing hidden tests, the differential fuzzer flagged **`D_func = 0.6400`** (`16/25` disagreements) and isolated minimal witness `x* = second_largest_distinct([24, 7])` (`Output A = 7` vs `Output B = None`), achieving **`1.0000` AUROC** (`FASE-AST` = `0.6129`; Uniform ECE `0.0330` $\to$ `0.0186` and Adaptive ECE `0.0167` $\to$ `0.0072` via PAVA Isotonic). Witness-guided single-model repair triggered on only `1/63` pairs (`1,222` repair tokens; **`1.0197x` total cost** over `62,009` baseline tokens), synthesizing a unified function that passed `8/8` tests and reduced live CER to **`0.00%` (`0/63`)**.
 
 ---
 
 ## 5. Honest Limitations & Future Work
 
-1. **Free-Tier API Rate Limits:** The Gemini Free Tier key used during verification enforces 15 RPM on `gemini-3.5-flash-lite`, preventing a full 270-pair live sweep within interactive CLI time bounds (~20+ minutes at 15 RPM). Consequently, the full 270-pair quantitative sweep and figures reflect `SIMULATED_BENCHMARK`, while `LIVE_LLM (gemini-3.5-flash-lite)` was validated on an 18-pair live slice.
+1. **Free-Tier API Rate Limits:** The Gemini Free Tier key used during verification enforces 15 RPM on `gemini-3.5-flash-lite`, preventing a full 270-pair live sweep within interactive CLI time bounds (~20+ minutes at 15 RPM). Consequently, the full 270-pair quantitative sweep and figures reflect `SIMULATED_BENCHMARK`, while `LIVE_LLM (gemini-3.5-flash-lite)` was validated on a 63-pair live slice (including 5 hard algorithmic tasks).
 2. **Task Complexity & FASE-AST Signal:** On short single-function tasks, valid structural refactorings (`for_to_while`, `if_else_branch_flip`) naturally alter AST topology even when semantics match, limiting standalone `fase_ast_entropy` AUROC (0.5803) compared to `D_func` (0.9852). Multi-sample FASE-AST across $k \ge 5$ generations per prompt variant is a promising extension.
 3. **Stateful / External I/O Functions:** `fuzz_equiv.py` targets pure or deterministic Python functions with standard container/primitive type annotations; extending type-directed synthesis to custom classes and stateful objects remains future work.
