@@ -4,8 +4,8 @@ Test-free pre-execution inconsistency detection, calibrated abstention, and sing
 
 `mucoco-guard` builds on **MUCOCO** ([arXiv:2604.19086](https://arxiv.org/abs/2604.19086), EMNLP Findings 2026) and addresses two practical bottlenecks in metamorphic consistency testing: raw sequence log-probabilities are often poorly calibrated or omitted by black-box APIs (Appendix I), and multi-model ensembling multiplies inference cost without providing targeted counterexamples (Appendix J).
 
+- **Live Interactive Inspector:** [mucoco.vercel.app](https://mucoco.vercel.app)
 - **Research Note:** [REPORT.md](REPORT.md)
-- **Interactive Inspector:** `artifacts/report.html` (generated locally) / live static bundle in [`public/`](public/)
 
 ---
 
