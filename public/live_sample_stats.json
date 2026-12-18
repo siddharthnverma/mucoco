@@ -1,0 +1,511 @@
+{
+  "mode_stamp": "LIVE_LLM (gemini-3.5-flash-lite)",
+  "model_name": "gemini-3.5-flash-lite",
+  "seed": 42,
+  "risk_threshold": 0.35,
+  "fuzz_inputs": 25,
+  "baseline": {
+    "total_pairs": 18,
+    "inconsistent_pairs": 0,
+    "cer": 0.0,
+    "class_counts": {
+      "CONSISTENT_CORRECT": 18,
+      "CONSISTENT_INCORRECT": 0,
+      "INCONSISTENT_CORRECTNESS": 0,
+      "INCONSISTENT_INVALIDITY": 0,
+      "INCONSISTENT_INCORRECTNESS": 0
+    },
+    "by_family": {
+      "lexical": {
+        "total": 6,
+        "inconsistent": 0,
+        "cer": 0.0,
+        "classes": {
+          "CONSISTENT_CORRECT": 6,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 0,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      },
+      "syntactic": {
+        "total": 6,
+        "inconsistent": 0,
+        "cer": 0.0,
+        "classes": {
+          "CONSISTENT_CORRECT": 6,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 0,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      },
+      "logical": {
+        "total": 6,
+        "inconsistent": 0,
+        "cer": 0.0,
+        "classes": {
+          "CONSISTENT_CORRECT": 6,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 0,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      }
+    },
+    "by_operator": {
+      "rename_vars_sequential": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "rename_vars_random": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "rename_func_literal": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "for_to_while": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "for_to_enumerate": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "if_else_branch_flip": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "demorgan_rewrite": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "commutative_swap": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "constant_unfold": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      }
+    }
+  },
+  "post_repair": {
+    "total_pairs": 18,
+    "inconsistent_pairs": 0,
+    "cer": 0.0,
+    "class_counts": {
+      "CONSISTENT_CORRECT": 18,
+      "CONSISTENT_INCORRECT": 0,
+      "INCONSISTENT_CORRECTNESS": 0,
+      "INCONSISTENT_INVALIDITY": 0,
+      "INCONSISTENT_INCORRECTNESS": 0
+    },
+    "by_family": {
+      "lexical": {
+        "total": 6,
+        "inconsistent": 0,
+        "cer": 0.0,
+        "classes": {
+          "CONSISTENT_CORRECT": 6,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 0,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      },
+      "syntactic": {
+        "total": 6,
+        "inconsistent": 0,
+        "cer": 0.0,
+        "classes": {
+          "CONSISTENT_CORRECT": 6,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 0,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      },
+      "logical": {
+        "total": 6,
+        "inconsistent": 0,
+        "cer": 0.0,
+        "classes": {
+          "CONSISTENT_CORRECT": 6,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 0,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      }
+    },
+    "by_operator": {
+      "rename_vars_sequential": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "rename_vars_random": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "rename_func_literal": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "for_to_while": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "for_to_enumerate": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "if_else_branch_flip": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "demorgan_rewrite": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "commutative_swap": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "constant_unfold": {
+        "total": 2,
+        "inconsistent": 0,
+        "cer": 0.0
+      }
+    }
+  },
+  "pass_rate_baseline": 1.0,
+  "pass_rate_post_repair": 1.0,
+  "detection": {
+    "auroc_isotonic": 0.5,
+    "auroc_raw_risk": 0.5,
+    "auroc_d_func": 0.5,
+    "auroc_fase_ast": 0.5,
+    "auroc_raw_conf": 0.5,
+    "has_logprobs": false
+  },
+  "calibration": {
+    "raw": {
+      "ece_uniform": 0.02877,
+      "ece_adaptive": 0.02877,
+      "brier": 0.00183
+    },
+    "temperature": {
+      "ece_uniform": 0.02877,
+      "ece_adaptive": 0.02877,
+      "brier": 0.00183
+    },
+    "platt": {
+      "ece_uniform": 0.02877,
+      "ece_adaptive": 0.02877,
+      "brier": 0.00183
+    },
+    "isotonic": {
+      "ece_uniform": 0.02877,
+      "ece_adaptive": 0.02877,
+      "brier": 0.00183
+    }
+  },
+  "risk_coverage": {
+    "isotonic": {
+      "abstentions": [
+        0.0,
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.14,
+        0.16,
+        0.18,
+        0.2,
+        0.22,
+        0.24,
+        0.26,
+        0.28,
+        0.3,
+        0.32,
+        0.34,
+        0.36,
+        0.38,
+        0.4,
+        0.42,
+        0.44,
+        0.46,
+        0.48,
+        0.5
+      ],
+      "coverages": [
+        1.0,
+        1.0,
+        0.9444,
+        0.9444,
+        0.9444,
+        0.8889,
+        0.8889,
+        0.8333,
+        0.8333,
+        0.8333,
+        0.7778,
+        0.7778,
+        0.7778,
+        0.7222,
+        0.7222,
+        0.7222,
+        0.6667,
+        0.6667,
+        0.6667,
+        0.6111,
+        0.6111,
+        0.5556,
+        0.5556,
+        0.5556,
+        0.5,
+        0.5
+      ],
+      "risks": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "aurc": 0.0
+    },
+    "d_func": {
+      "abstentions": [
+        0.0,
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.14,
+        0.16,
+        0.18,
+        0.2,
+        0.22,
+        0.24,
+        0.26,
+        0.28,
+        0.3,
+        0.32,
+        0.34,
+        0.36,
+        0.38,
+        0.4,
+        0.42,
+        0.44,
+        0.46,
+        0.48,
+        0.5
+      ],
+      "coverages": [
+        1.0,
+        1.0,
+        0.9444,
+        0.9444,
+        0.9444,
+        0.8889,
+        0.8889,
+        0.8333,
+        0.8333,
+        0.8333,
+        0.7778,
+        0.7778,
+        0.7778,
+        0.7222,
+        0.7222,
+        0.7222,
+        0.6667,
+        0.6667,
+        0.6667,
+        0.6111,
+        0.6111,
+        0.5556,
+        0.5556,
+        0.5556,
+        0.5,
+        0.5
+      ],
+      "risks": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "aurc": 0.0
+    },
+    "raw_conf": {
+      "abstentions": [
+        0.0,
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.14,
+        0.16,
+        0.18,
+        0.2,
+        0.22,
+        0.24,
+        0.26,
+        0.28,
+        0.3,
+        0.32,
+        0.34,
+        0.36,
+        0.38,
+        0.4,
+        0.42,
+        0.44,
+        0.46,
+        0.48,
+        0.5
+      ],
+      "coverages": [
+        1.0,
+        1.0,
+        0.9444,
+        0.9444,
+        0.9444,
+        0.8889,
+        0.8889,
+        0.8333,
+        0.8333,
+        0.8333,
+        0.7778,
+        0.7778,
+        0.7778,
+        0.7222,
+        0.7222,
+        0.7222,
+        0.6667,
+        0.6667,
+        0.6667,
+        0.6111,
+        0.6111,
+        0.5556,
+        0.5556,
+        0.5556,
+        0.5,
+        0.5
+      ],
+      "risks": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "aurc": 0.0
+    }
+  },
+  "mcnemar": {
+    "n_total": 18,
+    "fixed_count": 0,
+    "regressed_count": 0,
+    "discordant": 0,
+    "p_value": 1.0,
+    "chi2_cc": 0.0
+  },
+  "token_cost": {
+    "baseline_pair_tokens": 14730,
+    "repair_tokens": 0,
+    "mucoco_guard_total_tokens": 14730,
+    "relative_cost_vs_baseline": 1.0,
+    "repaired_pairs": 0
+  }
+}

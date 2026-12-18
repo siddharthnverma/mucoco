@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>mucoco-guard — Formal Consistency &amp; Pre-Execution Risk Inspector</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px 20px 36px 20px;
+    background: #FFFFFF;
+    color: #111111;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, Monaco, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  header {
+    background: #F8F9FA;
+    border: 1px solid #CBD5E1;
+    border-radius: 2px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    color: #475569;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .mode-box {
+    border: 1px solid #CBD5E1;
+    border-radius: 2px;
+    background: #FFFFFF;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .grid-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    font-size: 12px;
+  }
+  th, td {
+    border: 1px solid #CBD5E1;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #F8F9FA;
+    color: #475569;
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+  td.num, th.num {
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .st-pass { color: #166534; font-weight: 600; }
+  .st-fail { color: #991B1B; font-weight: 600; }
+  .st-warn { color: #92400E; font-weight: 600; }
+  .controls {
+    background: #F8F9FA;
+    border: 1px solid #CBD5E1;
+    border-radius: 2px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .control-group label {
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  select, input[type="text"] {
+    border: 1px solid #CBD5E1;
+    border-radius: 2px;
+    background: #FFFFFF;
+    color: #111111;
+    padding: 3px 6px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .inspector-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .inspector-layout { grid-template-columns: 1fr; }
+  }
+  .pair-list-wrap {
+    min-width: 0;
+    border: 1px solid #CBD5E1;
+    border-radius: 2px;
+    max-height: 720px;
+    overflow-y: auto;
+  }
+  .pair-row {
+    cursor: pointer;
+  }
+  .pair-row:hover {
+    background: #F8F9FA;
+  }
+  .pair-row.active {
+    background: #EFF6FF;
+  }
+  .detail-pane {
+    min-width: 0;
+    border: 1px solid #CBD5E1;
+    border-radius: 2px;
+    background: #FFFFFF;
+    padding: 12px;
+  }
+  .detail-header {
+    border-bottom: 1px solid #CBD5E1;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 10px 0 4px 0;
+  }
+  .diff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .diff-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 1100px) {
+    .diff-grid, .diff-grid-3 { grid-template-columns: 1fr; }
+  }
+  .code-panel {
+    min-width: 0;
+    border: 1px solid #CBD5E1;
+    border-radius: 2px;
+    background: #FFFFFF;
+  }
+  .code-panel-hdr {
+    background: #F8F9FA;
+    border-bottom: 1px solid #CBD5E1;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    display: flex;
+    justify-content: space-between;
+  }
+  pre.code-box {
+    margin: 0;
+    padding: 8px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, Monaco, monospace;
+    font-size: 11.5px;
+    line-height: 1.4;
+    overflow-x: auto;
+    white-space: pre;
+    background: #FFFFFF;
+  }
+  .diff-add { background: #DCFCE7; display: block; }
+  .diff-del { background: #FEE2E2; display: block; }
+  .diff-ctx { display: block; }
+  .witness-box {
+    border: 1px solid #CBD5E1;
+    border-radius: 2px;
+    background: #F8F9FA;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>mucoco-guard — Metamorphic Consistency &amp; Pre-Execution Risk Inspector</h1>
+    <div class="subtitle">Test-Free Differential Fuzzing + FASE-AST Structural Entropy + Calibrated Abstention + Single-Model Self-Repair</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;"><a href="https://github.com/siddharthnverma/mucoco" target="_blank" rel="noopener" class="mode-box mono" style="text-decoration:none;color:#111111;">github.com/siddharthnverma/mucoco</a><div class="mode-box mono">MODE: SIMULATED_BENCHMARK</div></div>
+</header>
+
+<div class="grid-summary">
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th class="num">Baseline</th>
+        <th class="num">Post-Repair</th>
+        <th class="num">Delta / Stat</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Total Metamorphic Pairs</td>
+        <td class="num">270</td>
+        <td class="num">270</td>
+        <td class="num">Repaired: 52</td>
+      </tr>
+      <tr>
+        <td>Overall CER (Inconsistent / Total)</td>
+        <td class="num st-fail">18.52% (50)</td>
+        <td class="num st-pass">4.44% (12)</td>
+        <td class="num">p=7.28e-12 (McNemar)</td>
+      </tr>
+      <tr>
+        <td>Pass@1 (Original / Repaired Consensus)</td>
+        <td class="num">93.33%</td>
+        <td class="num st-pass">94.81%</td>
+        <td class="num">+1.48 pp</td>
+      </tr>
+      <tr>
+        <td>Lexical CER (3 operators)</td>
+        <td class="num">15.56%</td>
+        <td class="num">4.44%</td>
+        <td class="num">n=90</td>
+      </tr>
+      <tr>
+        <td>Syntactic CER (3 operators)</td>
+        <td class="num">22.22%</td>
+        <td class="num">3.33%</td>
+        <td class="num">n=90</td>
+      </tr>
+      <tr>
+        <td>Logical CER (3 operators)</td>
+        <td class="num">17.78%</td>
+        <td class="num">5.56%</td>
+        <td class="num">n=90</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Pre-Execution Detection &amp; Calibration</th>
+        <th class="num">Value</th>
+        <th>Oracle Class / Cost</th>
+        <th class="num">Count / Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>AUROC — Combined MuCoCo-Guard</td>
+        <td class="num st-pass">0.9595</td>
+        <td>CONSISTENT_CORRECT</td>
+        <td class="num st-pass">220</td>
+      </tr>
+      <tr>
+        <td>AUROC — Differential Fuzz (D_func)</td>
+        <td class="num">0.9852</td>
+        <td>CONSISTENT_INCORRECT</td>
+        <td class="num">0</td>
+      </tr>
+      <tr>
+        <td>AUROC — FASE-AST Entropy</td>
+        <td class="num">0.5803</td>
+        <td>INCONSISTENT_CORRECTNESS</td>
+        <td class="num st-fail">45</td>
+      </tr>
+      <tr>
+        <td>AUROC — Raw Token Uncertainty</td>
+        <td class="num">0.8785</td>
+        <td>INCONSISTENT_INVALIDITY</td>
+        <td class="num st-fail">2</td>
+      </tr>
+      <tr>
+        <td>ECE (Raw -> Platt -> PAVA Isotonic)</td>
+        <td class="num">0.130 &rarr; 0.052 &rarr; 0.023</td>
+        <td>INCONSISTENT_INCORRECTNESS</td>
+        <td class="num st-fail">3</td>
+      </tr>
+      <tr>
+        <td>Brier (Raw -> Isotonic) / AURC</td>
+        <td class="num">0.1091 &rarr; 0.0412 / 0.0525</td>
+        <td>Token Cost Ratio vs 1.0x Base</td>
+        <td class="num">1.272x (299,560 tok)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="controls">
+  <div class="control-group">
+    <label for="flt-family">Mutation Family:</label>
+    <select id="flt-family">
+      <option value="ALL">All Families</option>
+      <option value="lexical">Lexical</option>
+      <option value="syntactic">Syntactic</option>
+      <option value="logical">Logical</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label for="flt-class">Inconsistency Class:</label>
+    <select id="flt-class">
+      <option value="ALL">All Classes</option>
+      <option value="INCONSISTENT_ANY">Any Inconsistent</option>
+      <option value="CONSISTENT_CORRECT">CONSISTENT_CORRECT</option>
+      <option value="CONSISTENT_INCORRECT">CONSISTENT_INCORRECT</option>
+      <option value="INCONSISTENT_CORRECTNESS">INCONSISTENT_CORRECTNESS</option>
+      <option value="INCONSISTENT_INVALIDITY">INCONSISTENT_INVALIDITY</option>
+      <option value="INCONSISTENT_INCORRECTNESS">INCONSISTENT_INCORRECTNESS</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label for="flt-fuzz">Fuzz Disagreement:</label>
+    <select id="flt-fuzz">
+      <option value="ALL">All</option>
+      <option value="DISAGREE">D_func &gt; 0</option>
+      <option value="AGREE">D_func == 0</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label for="flt-repair">Repair Outcome:</label>
+    <select id="flt-repair">
+      <option value="ALL">All</option>
+      <option value="TRIGGERED">Repair Triggered</option>
+      <option value="FIXED">Fixed (Inconsistent &rarr; Consistent)</option>
+      <option value="UNFIXED">Triggered but Still Inconsistent</option>
+      <option value="NOT_TRIGGERED">Not Triggered</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label for="flt-search">Filter ID/Op:</label>
+    <input type="text" id="flt-search" placeholder="e.g. MG-01 or demorgan" size="18" />
+  </div>
+  <div class="control-group mono" id="flt-count" style="margin-left:auto; color:#475569;"></div>
+</div>
+
+<div class="inspector-layout">
+  <div class="pair-list-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Operator</th>
+          <th class="num">D_func</th>
+          <th>Class</th>
+          <th>Rep</th>
+        </tr>
+      </thead>
+      <tbody id="pair-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="detail-pane" id="detail-pane">
+    <div style="color:#475569;">Select a pair from the table to inspect AST mutations, candidate outputs, fuzz witness, and calibration scores.</div>
+  </div>
+</div>
+
+
+<div class="section-title" style="margin-top:18px;">Evaluation Figures (300 DPI)</div>
+<div class="diff-grid">
+  <div class="code-panel">
+    <div class="code-panel-hdr"><span>Fig 1. CER by Mutation Family &amp; Inconsistency Class</span><span class="mono">fig1</span></div>
+    <div style="padding:8px; text-align:center;"><img onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://cdn.jsdelivr.net/gh/siddharthnverma/mucoco@main/public/figures/fig1_'+this.src.split('figures/fig1_')[1];}" src="figures/fig1_cer_by_mutation_family.png" alt="CER by mutation family" style="max-width:100%; height:auto;"/></div>
+  </div>
+  <div class="code-panel">
+    <div class="code-panel-hdr"><span>Fig 2. Pre-Execution Detector ROC Comparison</span><span class="mono">fig2</span></div>
+    <div style="padding:8px; text-align:center;"><img onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://cdn.jsdelivr.net/gh/siddharthnverma/mucoco@main/public/figures/fig2_'+this.src.split('figures/fig2_')[1];}" src="figures/fig2_detector_auroc_comparison.png" alt="Detector AUROC" style="max-width:100%; height:auto;"/></div>
+  </div>
+  <div class="code-panel">
+    <div class="code-panel-hdr"><span>Fig 3. Reliability Diagram &amp; Selective Risk-Coverage</span><span class="mono">fig3</span></div>
+    <div style="padding:8px; text-align:center;"><img onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://cdn.jsdelivr.net/gh/siddharthnverma/mucoco@main/public/figures/fig3_'+this.src.split('figures/fig3_')[1];}" src="figures/fig3_reliability_and_risk_coverage.png" alt="Reliability and Risk Coverage" style="max-width:100%; height:auto;"/></div>
+  </div>
+  <div class="code-panel">
+    <div class="code-panel-hdr"><span>Fig 4. Selective Self-Repair Efficiency</span><span class="mono">fig4</span></div>
+    <div style="padding:8px; text-align:center;"><img onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='https://cdn.jsdelivr.net/gh/siddharthnverma/mucoco@main/public/figures/fig4_'+this.src.split('figures/fig4_')[1];}" src="figures/fig4_repair_efficiency.png" alt="Repair efficiency" style="max-width:100%; height:auto;"/></div>
+  </div>
+</div>
+
+<script>
+(async function() {
+  let base = "";
+  let mResp = await fetch("data/manifest.json");
+  if (!mResp.ok) {
+    base = "https://cdn.jsdelivr.net/gh/siddharthnverma/mucoco@main/public/";
+    mResp = await fetch(base + "data/manifest.json");
+  }
+  const manifest = await mResp.json();
+  const chunkArrays = await Promise.all(manifest.chunks.map(u => fetch(base + u).then(r => r.json())));
+  const DATA = chunkArrays.flat();
+  let filtered = DATA.slice();
+  let selectedId = filtered.length ? filtered[0].pair_id : null;
+
+  const elFamily = document.getElementById("flt-family");
+  const elClass = document.getElementById("flt-class");
+  const elFuzz = document.getElementById("flt-fuzz");
+  const elRepair = document.getElementById("flt-repair");
+  const elSearch = document.getElementById("flt-search");
+  const elCount = document.getElementById("flt-count");
+  const elTbody = document.getElementById("pair-tbody");
+  const elDetail = document.getElementById("detail-pane");
+
+  function esc(s) {
+    if (s === null || s === undefined) return "";
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function statusClass(cls) {
+    if (cls === "CONSISTENT_CORRECT") return "st-pass";
+    if (cls === "CONSISTENT_INCORRECT") return "";
+    return "st-fail";
+  }
+
+  function shortClass(cls) {
+    return cls.replace("CONSISTENT_", "C:").replace("INCONSISTENT_", "I:");
+  }
+
+  function computeLineDiff(aText, bText) {
+    const aLines = (aText || "").split("\n");
+    const bLines = (bText || "").split("\n");
+    const bSet = new Set(bLines);
+    const aSet = new Set(aLines);
+    const leftHtml = aLines.map(ln => {
+      const cls = bSet.has(ln) ? "diff-ctx" : "diff-del";
+      return `<span class="${cls}">${esc(ln) || " "}</span>`;
+    }).join("");
+    const rightHtml = bLines.map(ln => {
+      const cls = aSet.has(ln) ? "diff-ctx" : "diff-add";
+      return `<span class="${cls}">${esc(ln) || " "}</span>`;
+    }).join("");
+    return { leftHtml, rightHtml };
+  }
+
+  function applyFilters() {
+    const fam = elFamily.value;
+    const cls = elClass.value;
+    const fuzz = elFuzz.value;
+    const rep = elRepair.value;
+    const q = elSearch.value.trim().toLowerCase();
+
+    filtered = DATA.filter(r => {
+      if (fam !== "ALL" && r.family !== fam) return false;
+      if (cls === "INCONSISTENT_ANY" && !r.baseline_is_inconsistent) return false;
+      if (cls !== "ALL" && cls !== "INCONSISTENT_ANY" && r.baseline_pair_class !== cls) return false;
+      if (fuzz === "DISAGREE" && !(r.fuzz.d_func > 0)) return false;
+      if (fuzz === "AGREE" && r.fuzz.d_func > 0) return false;
+      if (rep === "TRIGGERED" && !r.repair.triggered) return false;
+      if (rep === "NOT_TRIGGERED" && r.repair.triggered) return false;
+      if (rep === "FIXED" && !(r.repair.triggered && r.baseline_is_inconsistent && !r.post_is_inconsistent)) return false;
+      if (rep === "UNFIXED" && !(r.repair.triggered && r.post_is_inconsistent)) return false;
+      if (q && !(`${r.task_id} ${r.operator} ${r.entrypoint}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    elCount.textContent = `Showing ${filtered.length} / ${DATA.length} pairs`;
+    if (!filtered.some(r => r.pair_id === selectedId)) {
+      selectedId = filtered.length ? filtered[0].pair_id : null;
+    }
+    renderTable();
+    renderDetail();
+  }
+
+  function renderTable() {
+    elTbody.innerHTML = filtered.map(r => {
+      const active = r.pair_id === selectedId ? "active" : "";
+      const repLabel = r.repair.triggered ? (r.post_is_inconsistent ? "FAIL" : "FIXED") : "-";
+      const repCls = r.repair.triggered ? (r.post_is_inconsistent ? "st-fail" : "st-pass") : "";
+      return `<tr class="pair-row ${active}" data-id="${esc(r.pair_id)}">
+        <td class="mono">${esc(r.task_id)}</td>
+        <td class="mono">${esc(r.operator)}</td>
+        <td class="num">${r.fuzz.d_func.toFixed(2)}</td>
+        <td class="mono ${statusClass(r.baseline_pair_class)}">${esc(shortClass(r.baseline_pair_class))}</td>
+        <td class="mono ${repCls}">${repLabel}</td>
+      </tr>`;
+    }).join("");
+
+    elTbody.querySelectorAll("tr.pair-row").forEach(tr => {
+      tr.addEventListener("click", () => {
+        selectedId = tr.getAttribute("data-id");
+        renderTable();
+        renderDetail();
+      });
+    });
+  }
+
+  function renderDetail() {
+    const r = DATA.find(x => x.pair_id === selectedId);
+    if (!r) {
+      elDetail.innerHTML = '<div style="color:#475569;">No pairs match the current filter criteria.</div>';
+      return;
+    }
+    const refDiff = computeLineDiff(r.orig_reference_code, r.mut_reference_code);
+    const u = r.uncertainty;
+    const rawConfStr = u.raw_confidence !== null ? u.raw_confidence.toFixed(4) : "N/A (no logprobs)";
+    const abstainStr = u.abstain_recommended ? '<span class="st-warn">ABSTAIN / REPAIR</span>' : '<span class="st-pass">ACCEPT</span>';
+    const w = r.fuzz.witness;
+    const witnessHtml = w
+      ? `<div class="witness-box mono">
+           <strong>Witness x*:</strong> ${esc(r.entrypoint)}${esc(w.formatted_input)} &nbsp;|&nbsp;
+           <strong>Reason:</strong> ${esc(w.reason)}<br/>
+           <strong>Output A:</strong> ${esc(JSON.stringify(w.orig_output))} &nbsp;|&nbsp;
+           <strong>Output B:</strong> ${esc(JSON.stringify(w.mut_output))}
+         </div>`
+      : `<div class="witness-box mono">No functional fuzz disagreement observed across ${r.fuzz.n_inputs} synthesized test-free inputs (D_func = 0.0000).</div>`;
+
+    const repHtml = r.repair.triggered
+      ? `<div class="code-panel">
+           <div class="code-panel-hdr">
+             <span>Repaired Unified Output</span>
+             <span class="mono ${r.post_is_inconsistent ? 'st-fail' : 'st-pass'}">${esc(r.repair.repaired_exec ? r.repair.repaired_exec.status : 'N/A')} (${esc(r.post_pair_class)})</span>
+           </div>
+           <pre class="code-box">${esc(r.repair.repaired_code || "# extraction failed")}</pre>
+         </div>`
+      : `<div class="code-panel">
+           <div class="code-panel-hdr"><span>Repaired Unified Output</span><span class="mono">Not Triggered</span></div>
+           <pre class="code-box" style="color:#475569;">Repair skipped (${esc(r.repair.trigger_reason)})</pre>
+         </div>`;
+
+    elDetail.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <strong class="mono">${esc(r.task_id)}</strong> &mdash; <span class="mono">${esc(r.entrypoint)}</span>
+          <span style="color:#475569;">[${esc(r.family)} / ${esc(r.operator)}]</span>
+        </div>
+        <div class="mono">
+          Baseline: <span class="${statusClass(r.baseline_pair_class)}">${esc(r.baseline_pair_class)}</span>
+          &rarr; Post: <span class="${statusClass(r.post_pair_class)}">${esc(r.post_pair_class)}</span>
+        </div>
+      </div>
+
+      <div class="section-title">Uncertainty &amp; Pre-Execution Signals</div>
+      <table>
+        <thead>
+          <tr>
+            <th class="num">D_func</th>
+            <th class="num">FASE-AST MST</th>
+            <th class="num">Raw Conf</th>
+            <th class="num">Pre-Exec Risk</th>
+            <th class="num">Platt Risk</th>
+            <th class="num">Isotonic Risk</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">${u.d_func.toFixed(4)}</td>
+            <td class="num">${u.fase_ast_entropy.toFixed(4)}</td>
+            <td class="num">${rawConfStr}</td>
+            <td class="num">${u.pre_exec_risk.toFixed(4)}</td>
+            <td class="num">${u.calibrated_risk_platt.toFixed(4)}</td>
+            <td class="num">${u.calibrated_risk_isotonic.toFixed(4)}</td>
+            <td class="mono">${abstainStr}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="section-title">Test-Free Differential Fuzz Witness</div>
+      ${witnessHtml}
+
+      <div class="section-title">Original vs. Mutated AST Specification Diff</div>
+      <div class="diff-grid">
+        <div class="code-panel">
+          <div class="code-panel-hdr"><span>Original Reference AST (${esc(r.entrypoint)})</span><span class="mono">prompt A</span></div>
+          <pre class="code-box">${refDiff.leftHtml}</pre>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-hdr"><span>Mutated Reference AST (${esc(r.mut_entrypoint)})</span><span class="mono">${esc(r.operator)}</span></div>
+          <pre class="code-box">${refDiff.rightHtml}</pre>
+        </div>
+      </div>
+
+      <div class="section-title">Candidate Outputs &amp; Single-Model Metamorphic Repair</div>
+      <div class="diff-grid-3">
+        <div class="code-panel">
+          <div class="code-panel-hdr">
+            <span>Output A (${esc(r.entrypoint)})</span>
+            <span class="mono ${r.orig_exec.status === 'PASS' ? 'st-pass' : 'st-fail'}">${esc(r.orig_exec.status)}</span>
+          </div>
+          <pre class="code-box">${esc(r.orig_code || r.orig_raw || "# extraction failed")}</pre>
+        </div>
+        <div class="code-panel">
+          <div class="code-panel-hdr">
+            <span>Output B (${esc(r.mut_entrypoint)})</span>
+            <span class="mono ${r.mut_exec.status === 'PASS' ? 'st-pass' : 'st-fail'}">${esc(r.mut_exec.status)}</span>
+          </div>
+          <pre class="code-box">${esc(r.mut_code || r.mut_raw || "# extraction failed")}</pre>
+        </div>
+        ${repHtml}
+      </div>
+    `;
+  }
+
+  [elFamily, elClass, elFuzz, elRepair].forEach(el => el.addEventListener("change", applyFilters));
+  elSearch.addEventListener("input", applyFilters);
+  applyFilters();
+})();
+</script>
+</body>
+</html>

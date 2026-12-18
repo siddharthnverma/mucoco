@@ -1,0 +1,511 @@
+{
+  "mode_stamp": "SIMULATED_BENCHMARK",
+  "model_name": "simulated-mucoco-v1",
+  "seed": 42,
+  "risk_threshold": 0.35,
+  "fuzz_inputs": 25,
+  "baseline": {
+    "total_pairs": 270,
+    "inconsistent_pairs": 50,
+    "cer": 0.18518518518518517,
+    "class_counts": {
+      "CONSISTENT_CORRECT": 220,
+      "CONSISTENT_INCORRECT": 0,
+      "INCONSISTENT_CORRECTNESS": 45,
+      "INCONSISTENT_INVALIDITY": 2,
+      "INCONSISTENT_INCORRECTNESS": 3
+    },
+    "by_family": {
+      "lexical": {
+        "total": 90,
+        "inconsistent": 14,
+        "cer": 0.15555555555555556,
+        "classes": {
+          "CONSISTENT_CORRECT": 76,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 13,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 1
+        }
+      },
+      "syntactic": {
+        "total": 90,
+        "inconsistent": 20,
+        "cer": 0.2222222222222222,
+        "classes": {
+          "CONSISTENT_CORRECT": 70,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 18,
+          "INCONSISTENT_INVALIDITY": 1,
+          "INCONSISTENT_INCORRECTNESS": 1
+        }
+      },
+      "logical": {
+        "total": 90,
+        "inconsistent": 16,
+        "cer": 0.17777777777777778,
+        "classes": {
+          "CONSISTENT_CORRECT": 74,
+          "CONSISTENT_INCORRECT": 0,
+          "INCONSISTENT_CORRECTNESS": 14,
+          "INCONSISTENT_INVALIDITY": 1,
+          "INCONSISTENT_INCORRECTNESS": 1
+        }
+      }
+    },
+    "by_operator": {
+      "rename_vars_sequential": {
+        "total": 30,
+        "inconsistent": 6,
+        "cer": 0.2
+      },
+      "rename_vars_random": {
+        "total": 30,
+        "inconsistent": 5,
+        "cer": 0.16666666666666666
+      },
+      "rename_func_literal": {
+        "total": 30,
+        "inconsistent": 3,
+        "cer": 0.1
+      },
+      "for_to_while": {
+        "total": 30,
+        "inconsistent": 8,
+        "cer": 0.26666666666666666
+      },
+      "for_to_enumerate": {
+        "total": 30,
+        "inconsistent": 4,
+        "cer": 0.13333333333333333
+      },
+      "if_else_branch_flip": {
+        "total": 30,
+        "inconsistent": 8,
+        "cer": 0.26666666666666666
+      },
+      "demorgan_rewrite": {
+        "total": 30,
+        "inconsistent": 5,
+        "cer": 0.16666666666666666
+      },
+      "commutative_swap": {
+        "total": 30,
+        "inconsistent": 6,
+        "cer": 0.2
+      },
+      "constant_unfold": {
+        "total": 30,
+        "inconsistent": 5,
+        "cer": 0.16666666666666666
+      }
+    }
+  },
+  "post_repair": {
+    "total_pairs": 270,
+    "inconsistent_pairs": 12,
+    "cer": 0.044444444444444446,
+    "class_counts": {
+      "CONSISTENT_CORRECT": 255,
+      "CONSISTENT_INCORRECT": 3,
+      "INCONSISTENT_CORRECTNESS": 12,
+      "INCONSISTENT_INVALIDITY": 0,
+      "INCONSISTENT_INCORRECTNESS": 0
+    },
+    "by_family": {
+      "lexical": {
+        "total": 90,
+        "inconsistent": 4,
+        "cer": 0.044444444444444446,
+        "classes": {
+          "CONSISTENT_CORRECT": 85,
+          "CONSISTENT_INCORRECT": 1,
+          "INCONSISTENT_CORRECTNESS": 4,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      },
+      "syntactic": {
+        "total": 90,
+        "inconsistent": 3,
+        "cer": 0.03333333333333333,
+        "classes": {
+          "CONSISTENT_CORRECT": 86,
+          "CONSISTENT_INCORRECT": 1,
+          "INCONSISTENT_CORRECTNESS": 3,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      },
+      "logical": {
+        "total": 90,
+        "inconsistent": 5,
+        "cer": 0.05555555555555555,
+        "classes": {
+          "CONSISTENT_CORRECT": 84,
+          "CONSISTENT_INCORRECT": 1,
+          "INCONSISTENT_CORRECTNESS": 5,
+          "INCONSISTENT_INVALIDITY": 0,
+          "INCONSISTENT_INCORRECTNESS": 0
+        }
+      }
+    },
+    "by_operator": {
+      "rename_vars_sequential": {
+        "total": 30,
+        "inconsistent": 2,
+        "cer": 0.06666666666666667
+      },
+      "rename_vars_random": {
+        "total": 30,
+        "inconsistent": 2,
+        "cer": 0.06666666666666667
+      },
+      "rename_func_literal": {
+        "total": 30,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "for_to_while": {
+        "total": 30,
+        "inconsistent": 1,
+        "cer": 0.03333333333333333
+      },
+      "for_to_enumerate": {
+        "total": 30,
+        "inconsistent": 0,
+        "cer": 0.0
+      },
+      "if_else_branch_flip": {
+        "total": 30,
+        "inconsistent": 2,
+        "cer": 0.06666666666666667
+      },
+      "demorgan_rewrite": {
+        "total": 30,
+        "inconsistent": 2,
+        "cer": 0.06666666666666667
+      },
+      "commutative_swap": {
+        "total": 30,
+        "inconsistent": 2,
+        "cer": 0.06666666666666667
+      },
+      "constant_unfold": {
+        "total": 30,
+        "inconsistent": 1,
+        "cer": 0.03333333333333333
+      }
+    }
+  },
+  "pass_rate_baseline": 0.9333,
+  "pass_rate_post_repair": 0.9481,
+  "detection": {
+    "auroc_isotonic": 0.9595,
+    "auroc_raw_risk": 0.9735,
+    "auroc_d_func": 0.9852,
+    "auroc_fase_ast": 0.5803,
+    "auroc_raw_conf": 0.8785,
+    "has_logprobs": true
+  },
+  "calibration": {
+    "raw": {
+      "ece_uniform": 0.13013,
+      "ece_adaptive": 0.13742,
+      "brier": 0.10914
+    },
+    "temperature": {
+      "ece_uniform": 0.11903,
+      "ece_adaptive": 0.13416,
+      "brier": 0.10323
+    },
+    "platt": {
+      "ece_uniform": 0.05231,
+      "ece_adaptive": 0.03359,
+      "brier": 0.04421
+    },
+    "isotonic": {
+      "ece_uniform": 0.02281,
+      "ece_adaptive": 0.02741,
+      "brier": 0.04117
+    }
+  },
+  "risk_coverage": {
+    "isotonic": {
+      "abstentions": [
+        0.0,
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.14,
+        0.16,
+        0.18,
+        0.2,
+        0.22,
+        0.24,
+        0.26,
+        0.28,
+        0.3,
+        0.32,
+        0.34,
+        0.36,
+        0.38,
+        0.4,
+        0.42,
+        0.44,
+        0.46,
+        0.48,
+        0.5
+      ],
+      "coverages": [
+        1.0,
+        0.9815,
+        0.9593,
+        0.9407,
+        0.9185,
+        0.9,
+        0.8815,
+        0.8593,
+        0.8407,
+        0.8185,
+        0.8,
+        0.7815,
+        0.7593,
+        0.7407,
+        0.7185,
+        0.7,
+        0.6815,
+        0.6593,
+        0.6407,
+        0.6185,
+        0.6,
+        0.5815,
+        0.5593,
+        0.5407,
+        0.5185,
+        0.5
+      ],
+      "risks": [
+        0.185185,
+        0.169811,
+        0.15444,
+        0.137795,
+        0.120968,
+        0.102881,
+        0.084034,
+        0.064655,
+        0.048458,
+        0.031674,
+        0.032407,
+        0.028436,
+        0.029268,
+        0.03,
+        0.025773,
+        0.026455,
+        0.027174,
+        0.022472,
+        0.023121,
+        0.023952,
+        0.006173,
+        0.006369,
+        0.006623,
+        0.006849,
+        0.007143,
+        0.007407
+      ],
+      "aurc": 0.052523
+    },
+    "d_func": {
+      "abstentions": [
+        0.0,
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.14,
+        0.16,
+        0.18,
+        0.2,
+        0.22,
+        0.24,
+        0.26,
+        0.28,
+        0.3,
+        0.32,
+        0.34,
+        0.36,
+        0.38,
+        0.4,
+        0.42,
+        0.44,
+        0.46,
+        0.48,
+        0.5
+      ],
+      "coverages": [
+        1.0,
+        0.9815,
+        0.9593,
+        0.9407,
+        0.9185,
+        0.9,
+        0.8815,
+        0.8593,
+        0.8407,
+        0.8185,
+        0.8,
+        0.7815,
+        0.7593,
+        0.7407,
+        0.7185,
+        0.7,
+        0.6815,
+        0.6593,
+        0.6407,
+        0.6185,
+        0.6,
+        0.5815,
+        0.5593,
+        0.5407,
+        0.5185,
+        0.5
+      ],
+      "risks": [
+        0.185185,
+        0.169811,
+        0.150579,
+        0.137795,
+        0.116935,
+        0.098765,
+        0.079832,
+        0.060345,
+        0.044053,
+        0.0181,
+        0.00463,
+        0.004739,
+        0.004878,
+        0.005,
+        0.005155,
+        0.005291,
+        0.005435,
+        0.005618,
+        0.00578,
+        0.005988,
+        0.006173,
+        0.006369,
+        0.006623,
+        0.006849,
+        0.007143,
+        0.007407
+      ],
+      "aurc": 0.042329
+    },
+    "raw_conf": {
+      "abstentions": [
+        0.0,
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.14,
+        0.16,
+        0.18,
+        0.2,
+        0.22,
+        0.24,
+        0.26,
+        0.28,
+        0.3,
+        0.32,
+        0.34,
+        0.36,
+        0.38,
+        0.4,
+        0.42,
+        0.44,
+        0.46,
+        0.48,
+        0.5
+      ],
+      "coverages": [
+        1.0,
+        0.9815,
+        0.9593,
+        0.9407,
+        0.9185,
+        0.9,
+        0.8815,
+        0.8593,
+        0.8407,
+        0.8185,
+        0.8,
+        0.7815,
+        0.7593,
+        0.7407,
+        0.7185,
+        0.7,
+        0.6815,
+        0.6593,
+        0.6407,
+        0.6185,
+        0.6,
+        0.5815,
+        0.5593,
+        0.5407,
+        0.5185,
+        0.5
+      ],
+      "risks": [
+        0.185185,
+        0.169811,
+        0.15444,
+        0.149606,
+        0.129032,
+        0.119342,
+        0.105042,
+        0.081897,
+        0.066079,
+        0.049774,
+        0.046296,
+        0.047393,
+        0.043902,
+        0.045,
+        0.046392,
+        0.042328,
+        0.043478,
+        0.044944,
+        0.034682,
+        0.035928,
+        0.037037,
+        0.038217,
+        0.039735,
+        0.041096,
+        0.042857,
+        0.044444
+      ],
+      "aurc": 0.070742
+    }
+  },
+  "mcnemar": {
+    "n_total": 270,
+    "fixed_count": 38,
+    "regressed_count": 0,
+    "discordant": 38,
+    "p_value": 7.275957614183426e-12,
+    "chi2_cc": 36.0263
+  },
+  "token_cost": {
+    "baseline_pair_tokens": 235526,
+    "repair_tokens": 64034,
+    "mucoco_guard_total_tokens": 299560,
+    "relative_cost_vs_baseline": 1.2719,
+    "repaired_pairs": 52
+  }
+}
